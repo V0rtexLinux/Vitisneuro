@@ -48,7 +48,9 @@ class OLEDController:
 
         # Estado compartilhado — atualizado pelos outros módulos
         self.state = {
-            "mode":        "BOOT",          # SYNTHESIS | CULTIVATION | TRIGGER | ERROR | BOOT
+            # Modos: BOOT | USB_SCAN | VALIDATING | WAIT_START | USB_MENU
+            #        SYNTHESIS | CULTIVATION | TRIGGER | ERROR
+            "mode":        "BOOT",
             "od600":       0.000,
             "ph":          7.00,
             "o2":          8.0,             # mg/L
@@ -63,6 +65,16 @@ class OLEDController:
             "gc_content":  0.0,
             "error_msg":   "",
             "cycle":       0,
+            # USB / validação
+            "usb_files":      [],           # lista de nomes de arquivos no USB
+            "usb_selected":   0,            # índice do arquivo selecionado no menu
+            "usb_status":     "",           # mensagem de status do scan USB
+            "validation_msg": "",           # resultado da validação do DNA
+            "validation_ok":  False,        # True = validação passou
+            "seq_id":         "",           # ID da sequência carregada
+            "seq_bp":         0,            # comprimento em bp
+            "seq_gc":         0.0,          # GC content %
+            "seq_tm":         0.0,          # Tm °C
         }
 
         # Histórico OD600 para gráfico (últimos 64 pontos)
@@ -136,6 +148,14 @@ class OLEDController:
             self._draw_trigger(draw, s, od_hist)
         elif mode == "BOOT":
             self._draw_boot(draw, s)
+        elif mode == "USB_SCAN":
+            self._draw_usb_scan(draw, s)
+        elif mode == "USB_MENU":
+            self._draw_usb_menu(draw, s)
+        elif mode == "VALIDATING":
+            self._draw_validating(draw, s)
+        elif mode == "WAIT_START":
+            self._draw_wait_start(draw, s)
         else:
             self._draw_cultivation(draw, s, od_hist)
 
@@ -242,11 +262,145 @@ class OLEDController:
     def _draw_error(self, draw: ImageDraw.ImageDraw, s: dict):
         draw.text((0, 0), "!! CRITICAL !!", font=FONT_MD, fill=1)
         draw.line([(0, 13), (W, 13)], fill=1)
-        # Quebra mensagem de erro em linhas de ~21 chars
         msg = s["error_msg"]
         lines = [msg[i:i+21] for i in range(0, len(msg), 21)]
         for idx, line in enumerate(lines[:4]):
             draw.text((0, 16 + idx * 11), line, font=FONT_SM, fill=1)
-        # Blink — pisca na borda a cada ciclo
         if s["cycle"] % 2 == 0:
             draw.rectangle([0, 0, W - 1, H - 1], outline=1, fill=0)
+
+    # ── Tela USB_SCAN ───────────────────────────
+    def _draw_usb_scan(self, draw: ImageDraw.ImageDraw, s: dict):
+        """Exibida enquanto o sistema escaneia o pendrive."""
+        draw.text((0, 0), "USB DETECTADO", font=FONT_MD, fill=1)
+        draw.line([(0, 12), (W, 12)], fill=1)
+
+        # Animação de spinner usando o cycle
+        frames = ["|", "/", "-", "\\"]
+        spinner = frames[s["cycle"] % 4]
+        draw.text((0, 15), f"{spinner} Escaneando...", font=FONT_SM, fill=1)
+
+        status = s.get("usb_status", "")
+        if status:
+            lines = [status[i:i+21] for i in range(0, len(status), 21)]
+            for i, line in enumerate(lines[:3]):
+                draw.text((0, 27 + i * 11), line, font=FONT_SM, fill=1)
+
+        # Barra pulsante na base
+        pulse = (s["cycle"] % 20) * (W // 20)
+        draw.rectangle([0, 60, pulse, 63], fill=1)
+
+    # ── Tela USB_MENU ───────────────────────────
+    def _draw_usb_menu(self, draw: ImageDraw.ImageDraw, s: dict):
+        """
+        Menu de seleção de arquivo do USB.
+        Exibe até 3 arquivos visíveis por vez com cursor de seleção.
+        """
+        files    = s.get("usb_files", [])
+        selected = s.get("usb_selected", 0)
+        n        = len(files)
+
+        draw.text((0, 0), f"USB: {n} arquivo(s)", font=FONT_MD, fill=1)
+        draw.line([(0, 12), (W, 12)], fill=1)
+
+        if n == 0:
+            draw.text((0, 18), "Nenhum arquivo", font=FONT_SM, fill=1)
+            draw.text((0, 29), "de sequencia", font=FONT_SM, fill=1)
+            draw.text((0, 40), "encontrado.", font=FONT_SM, fill=1)
+            return
+
+        # Janela de 3 itens em torno do selecionado
+        win_start = max(0, min(selected - 1, n - 3))
+        visible   = files[win_start:win_start + 3]
+
+        for i, fname in enumerate(visible):
+            real_idx = win_start + i
+            y = 15 + i * 15
+
+            if real_idx == selected:
+                # Fundo preenchido para item selecionado
+                draw.rectangle([0, y - 1, W - 1, y + 10], fill=1)
+                draw.text((4, y), f">{fname[:19]}", font=FONT_SM, fill=0)
+            else:
+                draw.text((4, y), f" {fname[:19]}", font=FONT_SM, fill=1)
+
+        # Rodapé: instrução de uso
+        draw.line([(0, 58), (W, 58)], fill=1)
+        draw.text((0, 59), "Hold START=selecionar", font=FONT_SM, fill=1)
+
+    # ── Tela VALIDATING ─────────────────────────
+    def _draw_validating(self, draw: ImageDraw.ImageDraw, s: dict):
+        """Exibida durante análise Biopython + ML da sequência selecionada."""
+        draw.text((0, 0), "VALIDANDO DNA", font=FONT_MD, fill=1)
+        draw.line([(0, 12), (W, 12)], fill=1)
+
+        seq_id = s.get("seq_id", "")
+        if seq_id:
+            draw.text((0, 15), seq_id[:21], font=FONT_SM, fill=1)
+
+        # Animação de barras de análise
+        cycle = s["cycle"]
+        for bar_i in range(4):
+            bar_x = bar_i * 32
+            active = (cycle // 4) % 4 == bar_i
+            label  = ["GC", "Tm", "ORF", "ML"][bar_i]
+            bar_h  = 15 if active else 8
+            bar_y  = 38 - bar_h
+            draw.rectangle([bar_x + 2, bar_y, bar_x + 28, 38], fill=1 if active else 0, outline=1)
+            draw.text((bar_x + 6, 40), label, font=FONT_SM, fill=1)
+
+        msg = s.get("validation_msg", "")
+        if msg:
+            draw.text((0, 54), msg[:21], font=FONT_SM, fill=1)
+
+    # ── Tela WAIT_START ─────────────────────────
+    def _draw_wait_start(self, draw: ImageDraw.ImageDraw, s: dict):
+        """
+        Tela exibida após validação bem-sucedida do DNA.
+        Mostra resumo da sequência e o botão START pulsante.
+        Aparece SOMENTE se o scanner/Biopython validaram a sequência.
+        """
+        ok = s.get("validation_ok", False)
+
+        if not ok:
+            # Validação falhou — não exibe START
+            draw.text((0, 0), "VALIDACAO FALHOU", font=FONT_MD, fill=1)
+            draw.line([(0, 13), (W, 13)], fill=1)
+            msg = s.get("validation_msg", "Erro desconhecido")
+            lines = [msg[i:i+21] for i in range(0, len(msg), 21)]
+            for i, line in enumerate(lines[:3]):
+                draw.text((0, 16 + i * 13), line, font=FONT_SM, fill=1)
+            draw.text((0, 55), "Insira novo USB", font=FONT_SM, fill=1)
+            return
+
+        # ── Validação OK — exibe resumo + START ──
+        # Cabeçalho com check
+        draw.text((0, 0), "DNA VALIDADO  OK", font=FONT_MD, fill=1)
+        draw.line([(0, 12), (W, 12)], fill=1)
+
+        # Resumo da sequência
+        seq_id = s.get("seq_id", "?")
+        seq_bp = s.get("seq_bp", 0)
+        seq_gc = s.get("seq_gc", 0.0)
+        seq_tm = s.get("seq_tm", 0.0)
+
+        draw.text((0, 14), f"{seq_id[:16]}", font=FONT_SM, fill=1)
+        draw.text((0, 23), f"{seq_bp:,} bp  GC={seq_gc:.1f}%", font=FONT_SM, fill=1)
+        draw.text((0, 32), f"Tm={seq_tm:.1f}C", font=FONT_SM, fill=1)
+
+        # Botão START pulsante — pisca com o cycle
+        pulse_on = (s["cycle"] // 3) % 2 == 0
+        btn_x0, btn_y0 = 20, 43
+        btn_x1, btn_y1 = W - 20, 60
+
+        if pulse_on:
+            # Fundo preenchido (botão destacado)
+            draw.rectangle([btn_x0, btn_y0, btn_x1, btn_y1], fill=1)
+            draw.text((btn_x0 + 10, btn_y0 + 3), "[ START ]", font=FONT_MD, fill=0)
+        else:
+            # Apenas contorno
+            draw.rectangle([btn_x0, btn_y0, btn_x1, btn_y1], outline=1, fill=0)
+            draw.text((btn_x0 + 10, btn_y0 + 3), "[ START ]", font=FONT_MD, fill=1)
+
+        # Instrução embaixo do botão
+        draw.text((2, 61), "Segure o botao para iniciar", font=FONT_SM, fill=1)
