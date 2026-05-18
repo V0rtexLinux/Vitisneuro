@@ -1,8 +1,46 @@
+# ─────────────────────────────────────────────────────────────
+# G.E.S.M. v3.0 — Dependências Raspberry Pi
+# Instalar: pip install -r requirements.txt
+# ─────────────────────────────────────────────────────────────
+
+# Hardware / GPIO
 RPi.GPIO>=0.7.1
 luma.oled>=3.13.0
 luma.core>=2.4.2
-Pillow>=10.0.0
+Pillow>=10.4.0
 adafruit-circuitpython-ads1x15>=2.3.4
-adafruit-blinka>=8.0.0
-board
-busio
+adafruit-blinka>=8.42.0
+
+# Bioinformática
+biopython>=1.84
+primer3-py>=2.0.3
+
+# Machine Learning / IA
+tensorflow>=2.16.0
+scikit-learn>=1.5.0
+numpy>=1.26.0
+scipy>=1.13.0
+
+# AlphaFold3 (requer instalação manual do código fonte Google)
+# Instalar: pip install git+https://github.com/google-deepmind/alphafold3.git
+# alphafold3  # (descomente após clonar o repo)
+
+# Dados e análise
+pandas>=2.2.0
+matplotlib>=3.9.0
+seaborn>=0.13.0
+
+# Progresso e CLI
+tqdm>=4.66.0
+rich>=13.7.0
+click>=8.1.7
+
+# Logging e serialização
+loguru>=0.7.2
+pyyaml>=6.0.1
+h5py>=3.11.0
+
+# Utilitários
+requests>=2.32.0
+aiohttp>=3.9.0
+psutil>=6.0.0
