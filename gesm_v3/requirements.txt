@@ -1,0 +1,8 @@
+RPi.GPIO>=0.7.1
+luma.oled>=3.13.0
+luma.core>=2.4.2
+Pillow>=10.0.0
+adafruit-circuitpython-ads1x15>=2.3.4
+adafruit-blinka>=8.0.0
+board
+busio
