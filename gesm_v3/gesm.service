@@ -1,0 +1,23 @@
+[Unit]
+Description=G.E.S.M. v3.0 — Vitisneuro Phagochimeris
+Documentation=file:///home/pi/gesm/TUTORIAL.md
+After=network.target local-fs.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/gesm
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/home/pi/gesm
+ExecStartPre=/bin/sleep 5
+ExecStart=/home/pi/gesm/venv/bin/python /home/pi/gesm/main.py --mode standby
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gesm
+
+[Install]
+WantedBy=multi-user.target

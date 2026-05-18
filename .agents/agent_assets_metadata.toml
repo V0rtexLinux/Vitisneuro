@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "-O8aD2SaltIIZBtHAnxys"
+uri = "file://gesm_v3.tar.gz"
+type = "unspecified"
+title = "G.E.S.M. v3.0 — Pacote Completo para Raspberry Pi"
