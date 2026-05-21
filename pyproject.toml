@@ -5,5 +5,6 @@ description = "Add your description here"
 requires-python = ">=3.11"
 dependencies = [
     "biopython>=1.87",
+    "cobra>=0.31.1",
     "spyprot>=1.0.4",
 ]
