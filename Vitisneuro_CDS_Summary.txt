@@ -1,0 +1,122 @@
+# CDS Summary — Vitisneuro Phagochimeris
+
+[CDS] Vinha_Cortex
+  AA length : 55 aa
+  DNA length: 165 bp
+  RNA length: 165 nt
+  Fwd oligo : ATGGAGGACTCCTCCCTGTC
+  Rev oligo : GGACAGGGACGGCTCGGTGG
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Vinha_Camuflagem
+  AA length : 350 aa
+  DNA length: 1050 bp
+  RNA length: 1050 nt
+  Fwd oligo : ATGAACAGATACCTGAACAG
+  Rev oligo : GTACATGTGGTAGTCGTAGT
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Neuro_Dopamine
+  AA length : 445 aa
+  DNA length: 1335 bp
+  RNA length: 1335 nt
+  Fwd oligo : ATGAGAACCCTGAACACCTC
+  Rev oligo : GGTCGGGTGCTGGCCGTTCT
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Neuro_Wipeout
+  AA length : 420 aa
+  DNA length: 1260 bp
+  RNA length: 1260 nt
+  Fwd oligo : ATGGCCGAGCACGGCGAGTC
+  Rev oligo : GTTCATGTGTCTGAAGGTGG
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Bombinha_Motor
+  AA length : 721 aa
+  DNA length: 2163 bp
+  RNA length: 2163 nt
+  Fwd oligo : ATGTCCGAGCCGGGCGGCGG
+  Rev oligo : CTCGATGGTGAAGATTCTGC
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Estomato_Vapor
+  AA length : 269 aa
+  DNA length: 807 bp
+  RNA length: 807 nt
+  Fwd oligo : ATGGCCTCCGAGATCAAGAA
+  Rev oligo : CTTCGGCTTCATCTCAACTC
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Adesao_Concreto
+  AA length : 2477 aa
+  DNA length: 7431 bp
+  RNA length: 7431 nt
+  Fwd oligo : ATGCTGAGAGGCCCGGGCCC
+  Rev oligo : CTCTCTGGAGTCCTCTCTGT
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Sensor_Osmotico
+  AA length : 450 aa
+  DNA length: 1350 bp
+  RNA length: 1350 nt
+  Fwd oligo : ATGAGAAGACTGAGATTCTC
+  Rev oligo : GCCCTCCTTGGTGGTGCCCT
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Viral_Integrase
+  AA length : 1435 aa
+  DNA length: 4305 bp
+  RNA length: 4305 nt
+  Fwd oligo : ATGGGCGCCAGAGCCTCCGT
+  Rev oligo : GTCCTCGTCCTGTCTGGAGG
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Reverse_Transcriptase
+  AA length : 1447 aa
+  DNA length: 4341 bp
+  RNA length: 4341 nt
+  Fwd oligo : ATGGGCGCCAGAGCCTCCGT
+  Rev oligo : GTCCTCGTCCTGTCTGGAGG
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Morfogenese_Vinha
+  AA length : 355 aa
+  DNA length: 1065 bp
+  RNA length: 1065 nt
+  Fwd oligo : ATGGTTGTTTCCAGAAACGG
+  Rev oligo : CCACTTCCAGCCGTTCAGGG
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Lise_Celular_Saida
+  AA length : 369 aa
+  DNA length: 1107 bp
+  RNA length: 1107 nt
+  Fwd oligo : ATGAAGCTGTTCGTTTTCGC
+  Rev oligo : CTTGCCCAGCTCGCCGTAGG
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] Esporo_Infeccioso
+  AA length : 3 aa
+  DNA length: 9 bp
+  RNA length: 9 nt
+  Fwd oligo : ATGTTCTGC
+  Rev oligo : GCAGAACAT
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] CRISPR_Cas9_Cutter
+  AA length : 1369 aa
+  DNA length: 4107 bp
+  RNA length: 4107 nt
+  Fwd oligo : ATGGACAAGAAGTACTCCAT
+  Rev oligo : GCCGTCGCCGCCCAGCTGGG
+  Stop codons inside CDS: 0 (expected 0)
+
+[CDS] DNA_Ligase_K
+  AA length : 671 aa
+  DNA length: 2013 bp
+  RNA length: 2013 nt
+  Fwd oligo : ATGGAGTCCATCGAGCAGCA
+  Rev oligo : GGAGCCCAGCAGTCTCAGCA
+  Stop codons inside CDS: 0 (expected 0)
+

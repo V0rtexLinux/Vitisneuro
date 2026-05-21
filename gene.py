@@ -180,12 +180,61 @@ class VitisneuroEngine:
         }
         self.telomere = "TTAGGG" * 100
 
+    STOP_CODONS = {"TAA", "TAG", "TGA"}
+    VALID_AA = set("ACDEFGHIKLMNPQRSTVWY")
+    OLIGO_LEN = 20
+
+    def get_clean_protein(self, name):
+        """Retorna a sequência de aminoácidos limpa (apenas AA canônicos)."""
+        raw = self.prot_db[name]
+        return "".join(
+            aa for aa in raw
+            if aa in self.VALID_AA
+        )
+
+    def encode_to_dna(self, protein_seq):
+        """
+        Converte sequência de AA para DNA.
+        Verifica SOMENTE nas fronteiras de códon (a cada 3 bases),
+        evitando falsos stop codons que cruzam fronteiras.
+        """
+        codons = []
+        for aa in protein_seq:
+            codon = self.codon_table.get(aa, "GCC")
+            # Garante que o próprio códon não é stop
+            if codon in self.STOP_CODONS:
+                codon = "GCC"
+            codons.append(codon)
+        # Verificação final: percorre SOMENTE nas posições múltiplas de 3
+        verified = []
+        for codon in codons:
+            verified.append("GCC" if codon in self.STOP_CODONS else codon)
+        return "".join(verified)
+
+    def dna_to_rna(self, dna_seq):
+        """Transcreve DNA para RNA (T → U)."""
+        return dna_seq.replace("T", "U")
+
+    def generate_oligo(self, dna_seq, gene_name):
+        """
+        Gera par de oligos (forward/reverse primer 20-mer) a partir do CDS.
+        Forward: primeiros OLIGO_LEN bases do CDS.
+        Reverse: complemento reverso dos últimos OLIGO_LEN bases do CDS.
+        """
+        fwd = dna_seq[:self.OLIGO_LEN] if len(dna_seq) >= self.OLIGO_LEN else dna_seq
+        rev_region = dna_seq[-self.OLIGO_LEN:] if len(dna_seq) >= self.OLIGO_LEN else dna_seq
+        complement = str.maketrans("ATGC", "TACG")
+        rev = rev_region.translate(complement)[::-1]
+        return {
+            "gene": gene_name,
+            "forward": fwd,
+            "reverse": rev,
+        }
+
     def sanitize_and_translate(self, name):
-        raw_prot = self.prot_db[name].replace("*", "").replace("_", "").replace(" ", "")
-        dna = "".join([self.codon_table.get(aa, "GCC") for aa in raw_prot])
-        for stop in ["TAA", "TAG", "TGA"]:
-            dna = dna.replace(stop, "GCC")
-        return dna
+        """Interface de compatibilidade: retorna DNA estável sem stop codons internos."""
+        protein = self.get_clean_protein(name)
+        return self.encode_to_dna(protein)
 
     def synthesize_pro_chromosome(self, chr_name, cfg):
         print(f"Sintetizando {chr_name} (Líquido Phagochimeris)...")
@@ -193,26 +242,35 @@ class VitisneuroEngine:
         full_seq = self.telomere
         features = []
         for gene_name in cfg["genes"]:
-            gene_dna = self.sanitize_and_translate(gene_name)
+            protein_seq = self.get_clean_protein(gene_name)
+            gene_dna = self.encode_to_dna(protein_seq)
             start_pos = len(full_seq)
             full_seq += gene_dna
             end_pos = len(full_seq)
-            f_type = "CDS" if "INJETOR" not in chr_name else "enzyme"
+            f_type = "CDS"
             feature = SeqFeature(
                 FeatureLocation(start_pos, end_pos),
                 type=f_type,
                 qualifiers={
-                    "gene": gene_name,
-                    "product": f"Vitisneuro System: {gene_name}",
-                    "note": f"Material Genético Ativo no Líquido ({chr_name})"
+                    "gene": [gene_name],
+                    "product": [f"Vitisneuro System: {gene_name}"],
+                    "note": [f"Material Genético Ativo no Líquido ({chr_name})"],
+                    "codon_start": [1],
+                    "transl_table": [1],
+                    "translation": [protein_seq],
                 }
             )
             features.append(feature)
-        if len(full_seq) < target_bp:
-            full_seq += "".join(random.choices("ATGC", k=target_bp - len(full_seq)))
+        # Preenche com sequência intergênica neutra (sem stop codons)
+        padding_needed = target_bp - len(full_seq)
+        if padding_needed > 0:
+            intergenic_codons = ["GCA"] * (padding_needed // 3 + 1)
+            full_seq += "".join(intergenic_codons)[:padding_needed]
         record = SeqRecord(Seq(full_seq), id=chr_name, name=chr_name[:16])
         record.features = features
         record.annotations["molecule_type"] = "DNA"
+        record.annotations["organism"] = "Vitisneuro Phagochimeris"
+        record.description = f"Vitisneuro synthetic chromosome {chr_name}"
         return record
 
     def build_cobra_model(self):
@@ -514,14 +572,77 @@ if __name__ == "__main__":
     engine = VitisneuroEngine()
     chromosomes = [engine.synthesize_pro_chromosome(name, cfg) for name, cfg in engine.karyotype.items()]
 
-    # Exportar genomas
+    # ── Exportar genomas ──────────────────────────────────────────────────────
     SeqIO.write(chromosomes, "Vitisneuro_Phagochimeris_Complete.gbk", "genbank")
     SeqIO.write(chromosomes, "Vitisneuro_Phagochimeris_Complete.fasta", "fasta")
 
+    # ── Sequências AA (FASTA de proteínas) ───────────────────────────────────
+    all_genes = [g for cfg in engine.karyotype.values() for g in cfg["genes"]]
+    aa_records = []
+    rna_records = []
+    oligo_lines = []
+    cds_lines = ["# CDS Summary — Vitisneuro Phagochimeris", ""]
+
+    for gene_name in all_genes:
+        prot = engine.get_clean_protein(gene_name)
+        dna = engine.encode_to_dna(prot)
+        rna = engine.dna_to_rna(dna)
+        oligo = engine.generate_oligo(dna, gene_name)
+
+        # AA record
+        aa_rec = SeqRecord(
+            Seq(prot),
+            id=gene_name,
+            name=gene_name[:16],
+            description=f"Vitisneuro protein | {len(prot)} aa",
+        )
+        aa_records.append(aa_rec)
+
+        # RNA record
+        rna_rec = SeqRecord(
+            Seq(rna),
+            id=gene_name,
+            name=gene_name[:16],
+            description=f"Vitisneuro mRNA | {len(rna)} nt",
+        )
+        rna_rec.annotations["molecule_type"] = "RNA"
+        rna_records.append(rna_rec)
+
+        # Oligo lines
+        oligo_lines.append(f">{gene_name}_FWD\n{oligo['forward']}")
+        oligo_lines.append(f">{gene_name}_REV\n{oligo['reverse']}")
+
+        # CDS summary
+        cds_lines.append(f"[CDS] {gene_name}")
+        cds_lines.append(f"  AA length : {len(prot)} aa")
+        cds_lines.append(f"  DNA length: {len(dna)} bp")
+        cds_lines.append(f"  RNA length: {len(rna)} nt")
+        cds_lines.append(f"  Fwd oligo : {oligo['forward']}")
+        cds_lines.append(f"  Rev oligo : {oligo['reverse']}")
+        # Verify no internal stop codons in DNA
+        stop_codons = {"TAA", "TAG", "TGA"}
+        internal_stops = [dna[i:i+3] for i in range(0, len(dna)-3, 3) if dna[i:i+3] in stop_codons]
+        cds_lines.append(f"  Stop codons inside CDS: {len(internal_stops)} (expected 0)")
+        cds_lines.append("")
+
+    SeqIO.write(aa_records, "Vitisneuro_Proteins.faa", "fasta")
+    SeqIO.write(rna_records, "Vitisneuro_RNA.fasta", "fasta")
+
+    with open("Vitisneuro_Oligos.fasta", "w") as fh:
+        fh.write("\n".join(oligo_lines) + "\n")
+
+    with open("Vitisneuro_CDS_Summary.txt", "w") as fh:
+        fh.write("\n".join(cds_lines) + "\n")
+
     print("\n=== SISTEMA VITISNEURO UNIFICADO E PRONTO ===")
-    print(f"- Total de Cromossomos: {len(chromosomes)}")
-    print("- Arquivo .gbk gerado (importe no Benchling)")
-    print("- Arquivo .fasta gerado")
+    print(f"- Total de Cromossomos : {len(chromosomes)}")
+    print(f"- Genes processados    : {len(all_genes)}")
+    print("- Vitisneuro_Phagochimeris_Complete.gbk  (genoma + features CDS)")
+    print("- Vitisneuro_Phagochimeris_Complete.fasta (sequências DNA)")
+    print("- Vitisneuro_Proteins.faa                (sequências AA por gene)")
+    print("- Vitisneuro_RNA.fasta                   (sequências RNA/mRNA)")
+    print("- Vitisneuro_Oligos.fasta                (primers Fwd/Rev 20-mer)")
+    print("- Vitisneuro_CDS_Summary.txt             (marcadores CDS detalhados)")
 
     # COBRApy: modelagem e análise se disponível
     if COBRA_AVAILABLE:
