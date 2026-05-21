@@ -6,5 +6,9 @@ requires-python = ">=3.11"
 dependencies = [
     "biopython>=1.87",
     "cobra>=0.31.1",
+    "numpy>=2.4.6",
+    "pygame>=2.6.1",
+    "pyopengl>=3.1.10",
+    "pyopengl-accelerate>=3.1.10",
     "spyprot>=1.0.4",
 ]

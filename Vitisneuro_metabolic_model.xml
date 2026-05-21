@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version1/core" xmlns:fbc="http://www.sbml.org/sbml/level3/version1/fbc/version2" sboTerm="SBO:0000624" level="3" version="1" fbc:required="false">
+  <model metaid="meta_Vitisneuro_Phagochimeris" id="Vitisneuro_Phagochimeris" fbc:strict="true">
+    <listOfUnitDefinitions>
+      <unitDefinition id="mmol_per_gDW_per_hr">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="gram" exponent="-1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment id="c" constant="true"/>
+      <compartment id="e" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="M_atp_c" name="ATP" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_adp_c" name="ADP" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_pi_c" name="Fosfato inorgânico" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_h2o_c" name="Água" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_aa_c" name="Pool de aminoácidos" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_glu_c" name="Glicose" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_dopa_c" name="Dopamina" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_refl_c" name="Reflectina (proteína de camuflagem)" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_fibro_c" name="Fibronectina (adesão)" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_biomass_c" name="Biomassa celular" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_o2_c" name="Oxigênio" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_co2_c" name="Dióxido de carbono" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_h2o_e" name="Água externa" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_k_e" name="K+ externo" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_k_c" name="K+ interno" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_bio_e" name="Biomassa externa" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_spore_c" name="Esporo infeccioso" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_glu_e" name="Glicose externa" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_o2_e" name="Oxigênio externo" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_co2_e" name="CO2 externo" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter sboTerm="SBO:0000626" id="cobra_default_lb" value="-1000" constant="true"/>
+      <parameter sboTerm="SBO:0000626" id="cobra_default_ub" value="1000" constant="true"/>
+      <parameter sboTerm="SBO:0000626" id="cobra_0_bound" value="0" constant="true"/>
+      <parameter sboTerm="SBO:0000626" id="minus_inf" value="-INF" constant="true"/>
+      <parameter sboTerm="SBO:0000626" id="plus_inf" value="INF" constant="true"/>
+      <parameter sboTerm="SBO:0000625" id="R_GLC_UPTAKE_lower_bound" value="-10" units="mmol_per_gDW_per_hr" constant="true"/>
+      <parameter sboTerm="SBO:0000625" id="R_O2_UPTAKE_lower_bound" value="-10" units="mmol_per_gDW_per_hr" constant="true"/>
+    </listOfParameters>
+    <listOfReactions>
+      <reaction id="R_GLYCOLYSIS" name="Glicólise (produção de ATP)" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_glu_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="2" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="2" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_atp_c" stoichiometry="2" constant="true"/>
+          <speciesReference species="M_h2o_c" stoichiometry="2" constant="true"/>
+          <speciesReference species="M_co2_c" stoichiometry="2" constant="true"/>
+        </listOfProducts>
+      </reaction>
+      <reaction id="R_AA_SYNTH" name="Síntese de aminoácidos" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_glu_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_aa_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+      </reaction>
+      <reaction id="R_BIOMASS" name="Formação de biomassa Vitisneuro" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_aa_c" stoichiometry="10" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="32" constant="true"/>
+          <speciesReference species="M_h2o_c" stoichiometry="20" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_biomass_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="32" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="32" constant="true"/>
+        </listOfProducts>
+      </reaction>
+      <reaction id="R_DOPA_SYN" name="Síntese de Dopamina (via DRD1)" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_aa_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_dopa_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Neuro_Dopamine"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_REFL_SYN" name="Síntese de Reflectina" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_aa_c" stoichiometry="2" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="2" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_refl_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="2" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="2" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Vinha_Camuflagem"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_FIBRO_SYN" name="Síntese de Fibronectina" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_aa_c" stoichiometry="3" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="3" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_fibro_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="3" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="3" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Adesao_Concreto"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_AQP_TRANS" name="Transporte de água (Aquaporina 1)" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_h2o_e" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_h2o_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Estomato_Vapor"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_MOTOR_ATP" name="Movimento flagelar (Dineína)" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_atp_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_h2o_c" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_adp_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Bombinha_Motor"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_OSM_SENS" name="Sensor osmótico (EnvZ) / transporte iônico" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_k_e" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_k_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Sensor_Osmotico"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_MORPHO" name="Morfogênese da Vinha" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_aa_c" stoichiometry="5" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="10" constant="true"/>
+          <speciesReference species="M_h2o_c" stoichiometry="5" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_adp_c" stoichiometry="10" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="10" constant="true"/>
+          <speciesReference species="M_biomass_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Morfogenese_Vinha"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_LYSIS" name="Lise Celular (liberação de esporos)" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_biomass_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_bio_e" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Lise_Celular_Saida"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_SPORULATION" name="Formação de esporo" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_biomass_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_atp_c" stoichiometry="2" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_spore_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_adp_c" stoichiometry="2" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="2" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_Esporo_Infeccioso"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_CRISPR" name="Edição gênica (CRISPR/Cas9)" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_atp_c" stoichiometry="2" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_adp_c" stoichiometry="2" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="2" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_CRISPR_Cas9_Cutter"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_DNA_LIGASE" name="Reparo de DNA (Ligase)" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_atp_c" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_adp_c" stoichiometry="1" constant="true"/>
+          <speciesReference species="M_pi_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <fbc:geneProductAssociation>
+          <fbc:geneProductRef fbc:geneProduct="G_DNA_Ligase_K"/>
+        </fbc:geneProductAssociation>
+      </reaction>
+      <reaction id="R_GLC_UPTAKE" name="Captação de glicose" reversible="true" fast="false" fbc:lowerFluxBound="R_GLC_UPTAKE_lower_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_glu_e" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_glu_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+      </reaction>
+      <reaction id="R_O2_UPTAKE" name="Captação de O2" reversible="true" fast="false" fbc:lowerFluxBound="R_O2_UPTAKE_lower_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_o2_e" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_o2_c" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+      </reaction>
+      <reaction id="R_CO2_EXPORT" name="Liberação de CO2" reversible="false" fast="false" fbc:lowerFluxBound="cobra_0_bound" fbc:upperFluxBound="cobra_default_ub">
+        <listOfReactants>
+          <speciesReference species="M_co2_c" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="M_co2_e" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+      </reaction>
+    </listOfReactions>
+    <fbc:listOfObjectives fbc:activeObjective="obj">
+      <fbc:objective fbc:id="obj" fbc:type="maximize">
+        <fbc:listOfFluxObjectives>
+          <fbc:fluxObjective fbc:reaction="R_BIOMASS" fbc:coefficient="1"/>
+        </fbc:listOfFluxObjectives>
+      </fbc:objective>
+    </fbc:listOfObjectives>
+    <fbc:listOfGeneProducts>
+      <fbc:geneProduct fbc:id="G_Neuro_Dopamine" fbc:name="G_Neuro_Dopamine" fbc:label="G_Neuro_Dopamine"/>
+      <fbc:geneProduct fbc:id="G_Vinha_Camuflagem" fbc:name="G_Vinha_Camuflagem" fbc:label="G_Vinha_Camuflagem"/>
+      <fbc:geneProduct fbc:id="G_Adesao_Concreto" fbc:name="G_Adesao_Concreto" fbc:label="G_Adesao_Concreto"/>
+      <fbc:geneProduct fbc:id="G_Estomato_Vapor" fbc:name="G_Estomato_Vapor" fbc:label="G_Estomato_Vapor"/>
+      <fbc:geneProduct fbc:id="G_Bombinha_Motor" fbc:name="G_Bombinha_Motor" fbc:label="G_Bombinha_Motor"/>
+      <fbc:geneProduct fbc:id="G_Sensor_Osmotico" fbc:name="G_Sensor_Osmotico" fbc:label="G_Sensor_Osmotico"/>
+      <fbc:geneProduct fbc:id="G_Morfogenese_Vinha" fbc:name="G_Morfogenese_Vinha" fbc:label="G_Morfogenese_Vinha"/>
+      <fbc:geneProduct fbc:id="G_Lise_Celular_Saida" fbc:name="G_Lise_Celular_Saida" fbc:label="G_Lise_Celular_Saida"/>
+      <fbc:geneProduct fbc:id="G_Esporo_Infeccioso" fbc:name="G_Esporo_Infeccioso" fbc:label="G_Esporo_Infeccioso"/>
+      <fbc:geneProduct fbc:id="G_CRISPR_Cas9_Cutter" fbc:name="G_CRISPR_Cas9_Cutter" fbc:label="G_CRISPR_Cas9_Cutter"/>
+      <fbc:geneProduct fbc:id="G_DNA_Ligase_K" fbc:name="G_DNA_Ligase_K" fbc:label="G_DNA_Ligase_K"/>
+    </fbc:listOfGeneProducts>
+  </model>
+</sbml>
